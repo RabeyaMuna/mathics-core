@@ -1,41 +1,35 @@
----
 name: Mathics3 (Consistency Checks)
 
-on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+on: push
 
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.15']
+        python-version: ['3.11']
     steps:
-      - uses: actions/checkout@v7
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install Mathics3 dependencies
-        run: |
-          sudo apt update -qq && sudo apt install llvm-dev remake
-          python -m pip install --upgrade pip setuptools wheel
-          # We can comment out after next Mathics3-Scanner release
-          # python -m pip install -e git+https://github.com/Mathics3/Mathics3-scanner#egg=Mathics3-Scanner[full]
-          # git clone --depth 1 https://github.com/Mathics3/Mathics3-scanner.git
-          # cd Mathics3-scanner/
-          # pip install -e .
-          # bash -x admin-tools/make-JSON-tables.sh
-          # cd ..
-          pip install --no-build-isolation -e .
+    - uses: actions/checkout@v4
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install dependencies
+      run: |
+        sudo apt update -qq && sudo apt install llvm-dev remake
+        python -m pip install --upgrade pip
+        pip install -e .
+        # We can comment out after next Mathics-Scanner release
+        # python -m pip install -e git+https://github.com/Mathics3/mathics-scanner#egg=Mathics-Scanner[full]
+        # git clone https://github.com/Mathics3/mathics-scanner.git
+        # cd mathics-scanner/
+        # pip install -e .
+        # cd ..
 
-      - name: Install Mathics3 with minimum dependencies
-        run: |
-          make develop
-      - name: Test Mathics3 Consistency and Style
-        run: |
-          make check-consistency-and-style
-          make check-builtin-manifest
+    - name: Install Mathics with minimum dependencies
+      run: |
+        make develop
+    - name: Test Mathics Consistency and Style
+      run: |
+        make check-consistency-and-style
+        make check-builtin-manifest
